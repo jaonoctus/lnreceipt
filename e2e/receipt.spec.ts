@@ -34,6 +34,21 @@ test.describe('verification', () => {
     await expect(page.getByText('*** Thank you for your payment ***')).toBeVisible()
   })
 
+  test('accepts a pasted invoice with a lightning: prefix', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('/')
+
+    await page.evaluate(
+      (text) => navigator.clipboard.writeText(text),
+      `lightning:${validReceipt.invoice}`,
+    )
+    await page.getByRole('textbox', { name: 'Invoice' }).focus()
+    await page.keyboard.press('ControlOrMeta+V')
+    await page.getByRole('textbox', { name: 'Preimage' }).fill(validReceipt.preimage)
+
+    await expect(page.getByText('Paid', { exact: true })).toBeVisible()
+  })
+
   test('shows INVALID stamp when the preimage does not match', async ({ page }) => {
     await page.goto('/')
 

@@ -17,7 +17,8 @@ export interface ReceiptInvoice {
 }
 
 export function decodeInvoice(input: string): ReceiptInvoice {
-  const invoice = input.trim()
+  // Wallets and QR codes often wrap invoices in a `lightning:` URI.
+  const invoice = input.trim().replace(/^lightning:(\/\/)?/i, '')
   if (/^lni1/i.test(invoice)) return decodeBolt12(invoice)
   const decoded = bolt11.decode(invoice)
   const field = (name: string) => {

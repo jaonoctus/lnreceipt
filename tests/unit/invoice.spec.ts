@@ -40,6 +40,39 @@ describe('receipt invoice decoding', () => {
     expect(() => decodeInvoice('LNI' + bolt12Receipt.invoice.slice(3))).toThrow()
   })
 
+  it('decodes uppercase BOLT11 and recovers its payee', async () => {
+    const invoice = decodeInvoice(validReceipt.invoice.toUpperCase())
+    expect(invoice.amount).toBe(validReceipt.amountSats)
+    expect(invoice.paymentHash).toBe(validReceipt.paymentHash)
+    await expect(invoice.getPayeePubkey()).resolves.toBe(validReceipt.payeePubkey)
+  })
+
+  describe.each([
+    ['BOLT11', validReceipt.invoice],
+    ['BOLT12', bolt12Receipt.invoice],
+  ])('lightning: prefix on %s', (_, bare) => {
+    it.each([
+      ['lowercase', `lightning:${bare}`],
+      ['uppercase', `LIGHTNING:${bare.toUpperCase()}`],
+      ['uppercase prefix only', `LIGHTNING:${bare}`],
+      ['uppercase invoice only', `lightning:${bare.toUpperCase()}`],
+      ['double slash', `lightning://${bare}`],
+      ['surrounding whitespace', ` \n lightning:${bare} \n`],
+    ])('decodes like the bare invoice: %s', async (_, input) => {
+      const { getPayeePubkey, ...details } = decodeInvoice(input)
+      const { getPayeePubkey: getBarePubkey, ...bareDetails } = decodeInvoice(bare)
+      expect(details).toEqual(bareDetails)
+      expect(await getPayeePubkey()).toBe(await getBarePubkey())
+    })
+
+    it('still rejects a mixed case invoice', () => {
+      const mixed = bare.slice(0, -1) + bare.slice(-1).toUpperCase()
+      expect(() => decodeInvoice(`lightning:${mixed}`)).toThrow(
+        /mixed case|lowercase or uppercase/i,
+      )
+    })
+  })
+
   it('rejects a changed signature', async () => {
     const changed = bolt12Receipt.invoice.slice(0, -2) + 'qq'
     await expect(decodeInvoice(changed).getPayeePubkey()).rejects.toThrow(
