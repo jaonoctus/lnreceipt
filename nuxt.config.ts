@@ -12,7 +12,9 @@ export default defineNuxtConfig({
   },
 
   app: {
-    baseURL: './', // Relative base URL for standalone HTML
+    // Keep '/': with './' nuxt generate emits a "Redirecting..." stub instead of the app.
+    // The output is one inlined HTML file, so only the favicon needs a relative path.
+    baseURL: '/',
     head: {
       htmlAttrs: {
         lang: '',
@@ -23,7 +25,7 @@ export default defineNuxtConfig({
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       ],
-      link: [{ rel: 'icon', href: '/favicon.ico' }],
+      link: [{ rel: 'icon', href: './favicon.ico' }],
     },
   },
 
