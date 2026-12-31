@@ -64,7 +64,7 @@
     "js-beautify": {
       "glob": "^14.0.2"
     },
-    "tar": "^8.2.1",
+    "tar": "^8.2.3",
     "tailwind-config-viewer": {
       "koa": "^3.3.1"
     }
